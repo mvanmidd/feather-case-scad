@@ -56,7 +56,11 @@ nub_depth = 1;           // ridge protrusion from wall / groove depth
 /* [Feather board] */
 board_length = 50.8;     // 2.0"
 board_width = 22.86;     // 0.9"
-hole_inset = 2.54;       // 0.1" holes inset from board edges
+hole_inset = 2.54;       // 0.1": front (USB-end) holes inset from the USB edge
+hole_spacing_length = 45.72;  // 1.8": front holes to rear holes
+// Across-width spacing differs by end on ESP32 Feathers (measured from user's case)
+hole_spacing_front = 17.78;   // 0.7"  (USB end)
+hole_spacing_rear = 18.542;   // 0.73" (non-USB end; classic Feather spec is 17.78)
 // Gap from USB-end inner wall to board edge
 board_usb_gap = 2.6;
 // Shift board in +y from centered
@@ -139,8 +143,11 @@ widen = sw_board_overlaps ? max(0, sw_needed - sw_gap_nominal) : 0;
 W = interior_width + widen;
 board_y = board_y_nominal + (switch_on_far_wall ? 0 : widen);
 board_cy = board_y + board_width / 2;
-standoff_pts = [for (x = [board_x + hole_inset, board_x + board_length - hole_inset])
-                for (y = [board_y + hole_inset, board_y + board_width - hole_inset]) [x, y]];
+// Front pair at the USB end, rear pair hole_spacing_length further on; each
+// pair is centered on the board center line.
+standoff_pts = [for (e = [[board_x + hole_inset, hole_spacing_front],
+                          [board_x + hole_inset + hole_spacing_length, hole_spacing_rear]])
+                for (s = [-1, 1]) [e[0], board_cy + s * e[1] / 2]];
 // snap feature x-extents (centered on length)
 nub_x0 = L / 2 - nub_length / 2;
 groove_x0 = nub_x0 - snap_tolerance;

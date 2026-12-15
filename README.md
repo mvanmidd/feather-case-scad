@@ -73,8 +73,8 @@ Board facts are from the Adafruit Feather spec page and from the Feather models 
 |---|---|
 | Board outline | **50.8 × 22.86 mm** (2.0" × 0.9"), the "classic" Feather/Wing size. Mainboards may get longer *away* from the USB end, but the USB side (two holes, pin positions) is fixed |
 | PCB thickness | 1.6 (in the Fusion model the PCB is z 3.0…4.6 on 3 mm standoffs) |
-| Mounting holes | 4 holes, **0.1" (2.54) in from each edge** → hole pattern **45.72 × 17.78** (1.8" × 0.7"). M2.5 screws. Adafruit's box used a 3.2 mm clearance hole; we use 1.83 for self-tapping |
-| Hole centers | (2.54, 2.54), (2.54, 20.32), (48.26, 2.54), (48.26, 20.32). Adafruit's box uses 4 mm slots at the far end (x 48.34…52.34) for Feathers with different lengths |
+| Mounting holes | 4 holes, M2.5 screws. Front pair 2.54 (0.1") from the USB edge; rear pair **45.72** (1.8") further on. Across the width: **front 17.78** (0.7"), **rear 17.78 on the classic spec but 18.542 (0.73") on the ESP32 Feathers** (measured from the user's case; the SCAD uses 18.542). Each pair is centered on the board. Adafruit's box used a 3.2 mm clearance hole; we use 1.83 for self-tapping |
+| Hole centers | Classic: (2.54, 2.54), (2.54, 20.32), (48.26, 2.54), (48.26, 20.32). ESP32 rear pair: (48.26, 2.049), (48.26, 20.811). Adafruit's box uses 4 mm slots at the far end (x 48.34…52.34) for Feathers with different lengths. SCAD parameters: `hole_inset`, `hole_spacing_length`, `hole_spacing_front`, `hole_spacing_rear` |
 | USB connector | Centered across the width at the x = 0 end. micro-USB in the model: x 0…5.6, y 7.6…15.2, 0…2.6 above the PCB top. (User's board, an ESP32 V2, has USB-C, and its cable overmold needs the 15 × 7 opening) |
 | JST-PH battery jack | On the +y edge, **0.425" (10.8) from the USB end** (model: x 6.67…14.67, y 16.86…22.86), 5.5 tall above the PCB top. Battery plug sticks out past the board edge on that side, which is why the user's case is ~35 wide instead of ~23 + clearance |
 | Headers | 16-pin along y ≈ 0…2.5 (x 6.2…46.2; spec: centered 1.0" from the USB edge). 12-pin along y ≈ 20.36…22.86 (x 15.2…46.2; spec: 1.2" from the USB edge). Strips are 0.8" apart |
@@ -155,8 +155,8 @@ Files:
 - Outer 39.116 × 59.436 × 33.528; corners rounded; no edge fillets.
 - Walls and floor **1.778** (0.07"). Interior **35.56 × 55.88**, floor top z = 1.778. Tall because it held a stacked wing.
 - Standoffs: OD 3.56, hole **Ø1.83 through the floor**, top 3.3 above the floor top.
-  - Centers at (±8.87, +22.86) at the USB end and (±9.27, −22.86) at the far end.
-  - That is the Feather pattern, placed a bit sloppily; we use 17.78.
+  - Circle-fit centers: (±8.890, +22.860) at the USB end and (±9.271, −22.860) at the far end.
+  - That is front spacing 17.78 and **rear spacing 18.542 (wider, as on ESP32 Feathers)**, 45.72 apart. The SCAD uses this pattern.
   - The board is centered both ways, 2.54 from each end wall.
 - USB hole (+Y wall): rounded rectangle, corner r ≈ 2.35, centered. In that print it was **15.24 wide × 10.16 tall**, bottom 1.27 below the standoff top.
   - The user enlarged it for that project. **Use 15 × 7, starting 1 mm below the standoff top** (`usb_port_open_top` covers taller needs).
