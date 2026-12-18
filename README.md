@@ -3,7 +3,7 @@
 `feather_case.scad` is a parametric box for an Adafruit Feather. It has a snap-on lid and these optional features:
 - switch nest
 - tail slot
-- open-top USB slot
+- nose slot (same as the tail slot, in the USB end wall)
 - reset-button hole in the lid
 - speaker grille in the lid
 
@@ -21,10 +21,13 @@ openscad -o case.stl -D 'part="case"' feather_case.scad
 openscad -o lid.stl  -D 'part="lid"'  feather_case.scad          # already flipped for printing (plate down)
 openscad -o both.stl feather_case.scad                            # default part="both": print layout
 openscad -D 'part="assembled"' feather_case.scad                  # lid in place, for checking fit (GUI)
-openscad -o x.stl -D include_switch=true -D tail_hole=true -D usb_port_open_top=true \
+openscad -o x.stl -D include_switch=true -D tail_hole=true -D nose_hole=true \
          -D lid_reset_hole=true -D lid_speaker_grille=true feather_case.scad
 ```
 `stl/` holds the default case and lid. All parameters also show up in the OpenSCAD Customizer.
+
+**Saved presets:** `feather_case.json` holds Customizer parameter sets, which OpenSCAD picks up automatically because the name matches the .scad file. Select one in the Customizer's preset dropdown, or from the CLI: `openscad -p feather_case.json -P "power lights" -o out.stl feather_case.scad`.
+- `power lights`: 60 × 35 × 38 interior, tail slot at 20, nose slot. Recovered from `../feather_case_for_power_lights.stl`, which was made with an older version (5 OD / 1.83 standoffs, 17.78 rear spacing, 7 tall USB hole, `usb_port_open_top`).
 
 **Shell gotcha (zsh):** `ARGS="-D a=1 -D b=2"; openscad $ARGS` does **not** word-split in zsh. Pass `-D` flags literally or use an array.
 
@@ -33,14 +36,27 @@ openscad -o x.stl -D include_switch=true -D tail_hole=true -D usb_port_open_top=
 | Parameter | Default | Notes |
 |---|---|---|
 | `interior_height` | 14 | Floor top to lid underside. 14 fits a bare Feather; a stacked wing needs more (the user's wing case was 31.75) |
-| `interior_width` | 35 | Across the board. **Auto-widened on the switch side** if the switch would hit the board (an ECHO warning is printed) |
+| `interior_width` | 35 | Across the board. **Auto-widened on the switch side** if the switch would hit the board or a standoff base (an ECHO warning is printed) |
 | `interior_length` | 56 | Along the board |
 | `include_switch` | false | Adafruit slide-switch hole and nest on a long wall (`switch_on_far_wall` picks the side) |
 | `tail_hole` | false | 6 mm open-top slot in the end wall opposite USB. Bottom (round) is 5 mm above the floor top |
-| `usb_port_open_top` | false | Adds a slot from the USB hole up to the top of the wall. The slot is `usb_slot_width` wide (in `[Hidden]`, default = `tail_width` = 6), narrower than the 15 mm port |
+| `nose_hole` | false | Same open-top slot as `tail_hole`, but in the USB end wall (`nose_width` 6, `nose_bottom` 5). Centered on the board, so it overlaps the USB hole and continues to the top of the wall. Replaces the earlier `usb_port_open_top` option |
 | `standoff_height` | 3 | Height above the floor top (= underside of the PCB) |
-| `standoff_hole_d` | 1.83 | M2.5 self-taps into this in PLA without tapping. Goes through the floor (`standoff_hole_through`) |
-| `standoff_od` | 5 | |
+| `standoff_type` | `m2_screw` | `m2_screw`, `m2_insert` or `m2_5_insert`. Sizes are in the `[Standoff types]` section (table below) |
+| `standoff_hole_through` | true | Screw holes go through the floor. For inserts, a screw-clearance hole continues below the insert bore |
+
+**Standoff types** (all have a 45° lead-in chamfer at the top of the hole):
+
+| Type | Hole | OD | Chamfer top Ø | Notes |
+|---|---|---|---|---|
+| `m2_screw` | 1.88 | 6.5 (straight) | 3.0 | M2 screw threads straight into the plastic. 1.83 (the user's earlier case) was too tight for M2 on their printer; 2.0 was judged too loose |
+| `m2_insert` | 3.2 | 7 at top, conical | 3.6 | Bore = insert length (3) + 0.5 = 3.5 deep, then a Ø2.4 screw-clearance hole through the floor |
+| `m2_5_insert` | 3.9 | 8 at top, conical | 4.3 | Bore = insert length (4) + 0.5 = 4.5, which equals standoff + floor at the defaults, so the bore runs through (ECHO note). Press the insert flush with the top. Ø2.9 clearance applies when the bore is shallower |
+
+- **Insert sizing:** OD ≈ 2 × hole, the usual rule of thumb for heat-set bosses.
+- **Taper:** insert standoffs taper outward toward the floor at `insert_standoff_taper_deg` (10° per side), so the base is 8.06 / 9.06 at the default 3 mm height. The taper can merge into a wall; that's fine.
+- **Bore depth:** a bore that would leave less than 0.4 mm of floor runs straight through instead, so there's no paper-thin skin.
+- **Switch clearance:** with `include_switch`, the case also widens until each standoff base clears the switch body and posts by `switch_clearance` (0.5). With the M2 screw standoffs this already needs ~36.4 wide instead of 35.73.
 | `wall` | 1.5 | Kept at Adafruit's 1.5 **to preserve the snap stiffness**. The user tried 1.2, then chose 1.5 |
 | `lid_reset_hole` / `lid_speaker_grille` | false | From the user's lid; positioned relative to the board (see below) |
 | `board_usb_gap` | 2.6 | USB-end inner wall to board edge (user's case: 2.54) |
@@ -60,7 +76,7 @@ Module map:
   - `rbox` (rounded box: plan-view corner radius plus a rounded bottom *or* top edge, clipped to its z range)
   - `prism_x`
   - `both_long_walls` / `switch_wall` (mirror children onto the walls; children are modeled for the y = 0 wall with +y pointing inward)
-- Case: `snap_ridge`, `switch_nest`, `switch_hole`, `usb_hole`, `tail_slot`, `case_body`
+- Case: `snap_ridge`, `switch_nest`, `switch_hole`, `usb_hole`, `end_slot` (used by `tail_slot` and `nose_slot`), `case_body`
 - Lid: `snap_groove`, `lip_pad`, `lid_holes_2d`, `lid_body` (holes cut the plate only; the lip stays a complete ring)
 
 ---
@@ -73,9 +89,10 @@ Board facts are from the Adafruit Feather spec page and from the Feather models 
 |---|---|
 | Board outline | **50.8 × 22.86 mm** (2.0" × 0.9"), the "classic" Feather/Wing size. Mainboards may get longer *away* from the USB end, but the USB side (two holes, pin positions) is fixed |
 | PCB thickness | 1.6 (in the Fusion model the PCB is z 3.0…4.6 on 3 mm standoffs) |
-| Mounting holes | 4 holes, M2.5 screws. Front pair 2.54 (0.1") from the USB edge; rear pair **45.72** (1.8") further on. Across the width: **front 17.78** (0.7"), **rear 17.78 on the classic spec but 18.542 (0.73") on the ESP32 Feathers** (measured from the user's case; the SCAD uses 18.542). Each pair is centered on the board. Adafruit's box used a 3.2 mm clearance hole; we use 1.83 for self-tapping |
+| Mounting holes | 4 holes, M2.5 screws. Front pair 2.54 (0.1") from the USB edge; rear pair **45.72** (1.8") further on. Across the width: **front 17.78** (0.7"), **rear 17.78 on the classic spec but 18.542 (0.73") on the ESP32 Feathers** (measured from the user's case; the SCAD uses 18.542). Each pair is centered on the board. Adafruit's box used a 3.2 mm clearance hole. Ours depends on `standoff_type` (see the Standoff types table) |
+| Rear spacing by board | **ESP32 Feathers: rear holes are wider apart (18.542) than the front (17.78).** **Older Feathers (e.g. M0, M4, RP2040; the user has several) use 17.78 for both front and rear.** For those boards set `hole_spacing_rear = 17.78` |
 | Hole centers | Classic: (2.54, 2.54), (2.54, 20.32), (48.26, 2.54), (48.26, 20.32). ESP32 rear pair: (48.26, 2.049), (48.26, 20.811). Adafruit's box uses 4 mm slots at the far end (x 48.34…52.34) for Feathers with different lengths. SCAD parameters: `hole_inset`, `hole_spacing_length`, `hole_spacing_front`, `hole_spacing_rear` |
-| USB connector | Centered across the width at the x = 0 end. micro-USB in the model: x 0…5.6, y 7.6…15.2, 0…2.6 above the PCB top. (User's board, an ESP32 V2, has USB-C, and its cable overmold needs the 15 × 7 opening) |
+| USB connector | Centered across the width at the x = 0 end. micro-USB in the model: x 0…5.6, y 7.6…15.2, 0…2.6 above the PCB top. (User's board, an ESP32 V2, has USB-C, and its cable overmold needs the 15 × 8.5 opening) |
 | JST-PH battery jack | On the +y edge, **0.425" (10.8) from the USB end** (model: x 6.67…14.67, y 16.86…22.86), 5.5 tall above the PCB top. Battery plug sticks out past the board edge on that side, which is why the user's case is ~35 wide instead of ~23 + clearance |
 | Headers | 16-pin along y ≈ 0…2.5 (x 6.2…46.2; spec: centered 1.0" from the USB edge). 12-pin along y ≈ 20.36…22.86 (x 15.2…46.2; spec: 1.2" from the USB edge). Strips are 0.8" apart |
 | Stacked wing | Fusion model: wing PCB underside sits 10.1 above the Feather PCB top (female and male header stack) |
@@ -134,7 +151,7 @@ Files: `inputs/adafruits_fusion360_parametrized_modular/Feather_Box_Source/Feath
   - Outside chamfer: 45°, 1 deep, so the outer opening is 8.4 × (−1…5.1). It also cuts into the bottom edge round.
   - Two retaining posts: 1.5 thick, 6 deep from the wall, 4.1 tall, with 12.1 clear between them.
   - Back-stop bar: 8.5 long × 1.5 × 1.5 tall, 6…7.5 from the wall.
-  - Adafruit's 12 mm side margin leaves room for the switch; our narrower default does not, hence the auto-widen. The required board-edge distance is `switch_body_depth` (6.3) + `switch_clearance` (0.5) = 6.8, unless the standoffs lift the board above 4.1 + 0.5.
+  - Adafruit's 12 mm side margin leaves room for the switch; our narrower default does not, hence the auto-widen. The required board-edge distance is `switch_body_depth` (6.3) + `switch_clearance` (0.5) = 6.8, unless the standoffs lift the board above 4.1 + 0.5. It also must be far enough for every standoff base to clear the switch body and posts (a rectangle 6.3 deep spanning the posts) by 0.5.
 
 **Adafruit features we left out (by request):**
 - Floor V-recesses for the battery-holder snaps (x 23.6…38.4 along the long edges).
@@ -154,12 +171,12 @@ Files:
 **Case only (STL frame: centered on x/y, long axis along Y, USB end at +Y, z = 0 at the bottom):**
 - Outer 39.116 × 59.436 × 33.528; corners rounded; no edge fillets.
 - Walls and floor **1.778** (0.07"). Interior **35.56 × 55.88**, floor top z = 1.778. Tall because it held a stacked wing.
-- Standoffs: OD 3.56, hole **Ø1.83 through the floor**, top 3.3 above the floor top.
+- Standoffs: OD 3.56, hole **Ø1.83 through the floor** (meant for M2 screws, but too tight on the user's printer), top 3.3 above the floor top.
   - Circle-fit centers: (±8.890, +22.860) at the USB end and (±9.271, −22.860) at the far end.
   - That is front spacing 17.78 and **rear spacing 18.542 (wider, as on ESP32 Feathers)**, 45.72 apart. The SCAD uses this pattern.
   - The board is centered both ways, 2.54 from each end wall.
 - USB hole (+Y wall): rounded rectangle, corner r ≈ 2.35, centered. In that print it was **15.24 wide × 10.16 tall**, bottom 1.27 below the standoff top.
-  - The user enlarged it for that project. **Use 15 × 7, starting 1 mm below the standoff top** (`usb_port_open_top` covers taller needs).
+  - The user enlarged it for that project. **Use 15 wide, starting 1 mm below the standoff top.** The user first specified 7 tall, then raised it to **8.5** (`usb_height`); `nose_hole` covers taller needs.
 - No snap features. The lid was a friction fit and **too loose**, which is why this design uses Adafruit's snap.
 
 **Lid (in the "Case and Lid" STL at x ≈ +51.3; printed outer face down):**
@@ -183,7 +200,7 @@ Files:
    - The lid volume should be ≈ 5861 mm³, against Fusion's `top (full)` at 5879.7. The difference is faceting of the rounded edges.
    - Outer size must be 71 × 49.86 × 3.5.
    - Snap and switch cross-sections should overlay Adafruit's exactly (shift ours by (−4.5, −13.5, −1.5) to reach Fusion coordinates; for the switch use `switch_from_board_end=10.85`).
-3. **Check hole positions:** take cross-sections with `tools/stl_section.py`. Defaults: USB hole y 10…25, z 2…9 (interior frame); tail slot 6 wide from z 5.
+3. **Check hole positions:** take cross-sections with `tools/stl_section.py`. Defaults: USB hole y 10…25, z 2…10.5 (interior frame); tail and nose slots 6 wide from z 5.
 
 ## Tools (`tools/`)
 

@@ -1,0 +1,22 @@
+{
+    "fileFormatVersion": "1",
+    "parameterSets": {
+        "power lights": {
+            "interior_height": "38",
+            "interior_width": "35",
+            "interior_length": "60",
+            "include_switch": "false",
+            "tail_hole": "true",
+            "tail_bottom": "20",
+            "tail_width": "6",
+            "nose_hole": "true",
+            "nose_bottom": "5",
+            "nose_width": "6",
+            "standoff_height": "3",
+            "standoff_type": "m2_screw",
+            "lid_reset_hole": "false",
+            "lid_speaker_grille": "false",
+            "part": "both"
+        }
+    }
+}
