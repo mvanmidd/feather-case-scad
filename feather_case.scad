@@ -17,11 +17,11 @@
 
 /* [Main] */
 // Interior height, floor top to underside of lid
-interior_height = 14;
+interior_height = 24;
 // Interior width (across the board). Auto-widened on the switch side if the switch would hit the board.
-interior_width = 35;
+interior_width = 40;
 // Interior length (along the board)
-interior_length = 56;
+interior_length = 59;
 // Add slide-switch hole + retaining nest
 include_switch = false;
 // Open-top wire "tail" slot in the end wall opposite USB
@@ -31,7 +31,7 @@ nose_hole = false;
 // Standoff height above floor
 standoff_height = 3;
 // Standoff style (sizes in the [Standoff types] section)
-standoff_type = "m2_screw"; // [m2_screw:M2 screw (self-tapping into plastic), m2_insert:M2 heat-set insert, m2_5_insert:M2.5 heat-set insert]
+standoff_type = "m2_5_insert"; // [m2_screw:M2 screw (self-tapping into plastic), m2_insert:M2 heat-set insert, m2_5_insert:M2.5 heat-set insert]
 // Reset-button access hole in lid (over USB end of board)
 lid_reset_hole = false;
 // Speaker grille holes in lid
@@ -60,9 +60,7 @@ hole_inset = 2.54;       // 0.1": front (USB-end) holes inset from the USB edge
 hole_spacing_length = 45.72;  // 1.8": front holes to rear holes
 // Across-width spacing differs by end on ESP32 Feathers (measured from user's case)
 hole_spacing_front = 17.78;   // 0.7"  (USB end)
-// Rear (non-USB end): ESP32 Feathers = 18.542 (0.73", wider than front).
-// Older Feathers (M0, M4, RP2040 - user has some) = 17.78, same as front.
-hole_spacing_rear = 18.542;
+hole_spacing_rear = 18.542;   // 0.73" (non-USB end; classic Feather spec is 17.78)
 // Gap from USB-end inner wall to board edge
 board_usb_gap = 2.6;
 // Shift board in +y from centered
