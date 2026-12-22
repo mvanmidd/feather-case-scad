@@ -29,9 +29,9 @@ tail_hole = false;
 // Open-top "nose" slot in the USB end wall (same shape as the tail slot)
 nose_hole = false;
 // Standoff height above floor
-standoff_height = 3;
+standoff_height = 3.5;
 // Standoff style (sizes in the [Standoff types] section)
-standoff_type = "m2_5_insert"; // [m2_screw:M2 screw (self-tapping into plastic), m2_insert:M2 heat-set insert, m2_5_insert:M2.5 heat-set insert]
+standoff_type = "m2_insert"; // [m2_screw:M2 screw (self-tapping into plastic), m2_insert:M2 heat-set insert, m2_5_insert:M2.5 heat-set insert]
 // Reset-button access hole in lid (over USB end of board)
 lid_reset_hole = false;
 // Speaker grille holes in lid

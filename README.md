@@ -42,8 +42,8 @@ openscad -o x.stl -D include_switch=true -D tail_hole=true -D nose_hole=true \
 | `include_switch` | false | Adafruit slide-switch hole and nest on a long wall (`switch_on_far_wall` picks the side) |
 | `tail_hole` | false | 6 mm open-top slot in the end wall opposite USB. Bottom (round) is 5 mm above the floor top |
 | `nose_hole` | false | Same open-top slot as `tail_hole`, but in the USB end wall (`nose_width` 6, `nose_bottom` 5). Centered on the board, so it overlaps the USB hole and continues to the top of the wall. Replaces the earlier `usb_port_open_top` option |
-| `standoff_height` | 3 | Height above the floor top (= underside of the PCB) |
-| `standoff_type` | `m2_5_insert` | `m2_screw`, `m2_insert` or `m2_5_insert`. Sizes are in the `[Standoff types]` section (table below) |
+| `standoff_height` | 3.5 | Height above the floor top (= underside of the PCB) |
+| `standoff_type` | `m2_insert` | `m2_screw`, `m2_insert` or `m2_5_insert`. Sizes are in the `[Standoff types]` section (table below) |
 | `standoff_hole_through` | true | Screw holes go through the floor. For inserts, a screw-clearance hole continues below the insert bore |
 
 **Standoff types** (all have a 45° lead-in chamfer at the top of the hole):
@@ -52,12 +52,12 @@ openscad -o x.stl -D include_switch=true -D tail_hole=true -D nose_hole=true \
 |---|---|---|---|---|
 | `m2_screw` | 1.88 | 6.5 (straight) | 3.0 | M2 screw threads straight into the plastic. 1.83 (the user's earlier case) was too tight for M2 on their printer; 2.0 was judged too loose |
 | `m2_insert` | 3.2 | 7 at top, conical | 3.6 | Bore = insert length (3) + 0.5 = 3.5 deep, then a Ø2.4 screw-clearance hole through the floor |
-| `m2_5_insert` | 3.9 | 8 at top, conical | 4.3 | Bore = insert length (4) + 0.5 = 4.5, which equals standoff + floor at the defaults, so the bore runs through (ECHO note). Press the insert flush with the top. Ø2.9 clearance applies when the bore is shallower |
+| `m2_5_insert` | 3.9 | 8 at top, conical | 4.3 | Bore = insert length (4) + 0.5 = 4.5, so with standoffs below 3.4 high (1.5 floor) the bore runs through the floor (ECHO note). Press the insert flush with the top. Ø2.9 clearance applies when the bore is shallower |
 
 - **Insert sizing:** OD ≈ 2 × hole, the usual rule of thumb for heat-set bosses.
-- **Taper:** insert standoffs taper outward toward the floor at `insert_standoff_taper_deg` (10° per side), so the base is 8.06 / 9.06 at the default 3 mm height. The taper can merge into a wall; that's fine.
+- **Taper:** insert standoffs taper outward toward the floor at `insert_standoff_taper_deg` (10° per side), so the base is 8.23 / 9.23 (M2 / M2.5) at the default 3.5 mm height. The taper can merge into a wall; that's fine.
 - **Bore depth:** a bore that would leave less than 0.4 mm of floor runs straight through instead, so there's no paper-thin skin.
-- **Switch clearance:** with `include_switch`, the case also widens until each standoff base clears the switch body and posts by `switch_clearance` (0.5). With the M2 screw standoffs this already needs ~36.4 wide instead of 35.73; with the default M2.5 insert standoffs it needs ~40.2.
+- **Switch clearance:** with `include_switch`, the case also widens until each standoff base clears the switch body and posts by `switch_clearance` (0.5). With the M2 screw standoffs this already needs ~36.4 wide instead of 35.73; with 3 mm high M2.5 insert standoffs it needs ~40.2. The default M2 inserts fit in the default 40.
 | `wall` | 1.5 | Kept at Adafruit's 1.5 **to preserve the snap stiffness**. The user tried 1.2, then chose 1.5 |
 | `lid_reset_hole` / `lid_speaker_grille` | false | From the user's lid; positioned relative to the board (see below) |
 | `board_usb_gap` | 2.6 | USB-end inner wall to board edge (user's case: 2.54) |
@@ -201,7 +201,7 @@ Files:
    - The lid volume should be ≈ 5861 mm³, against Fusion's `top (full)` at 5879.7. The difference is faceting of the rounded edges.
    - Outer size must be 71 × 49.86 × 3.5.
    - Snap and switch cross-sections should overlay Adafruit's exactly (shift ours by (−4.5, −13.5, −1.5) to reach Fusion coordinates; for the switch use `switch_from_board_end=10.85`).
-3. **Check hole positions:** take cross-sections with `tools/stl_section.py`. Defaults: USB hole y 12.5…27.5, z 2…10.5 (interior frame); tail and nose slots 6 wide from z 5.
+3. **Check hole positions:** take cross-sections with `tools/stl_section.py`. Defaults: USB hole y 12.5…27.5, z 2.5…11 (interior frame); tail and nose slots 6 wide from z 5.
 
 ## Tools (`tools/`)
 
