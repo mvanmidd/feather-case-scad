@@ -24,7 +24,7 @@ openscad -D 'part="assembled"' feather_case.scad                  # lid in place
 openscad -o x.stl -D include_switch=true -D tail_hole=true -D nose_hole=true \
          -D lid_reset_hole=true -D lid_speaker_grille=true feather_case.scad
 ```
-`stl/feather_case_default.stl` and `stl/feather_lid_default.stl` are the original defaults, now the `minimal footprint` preset. All parameters also show up in the OpenSCAD Customizer.
+`stl/feather_case_default.stl` and `stl/feather_lid_default.stl` are the current defaults; re-export them when the defaults change. All parameters also show up in the OpenSCAD Customizer.
 
 **Saved presets:** `feather_case.json` holds Customizer parameter sets, which OpenSCAD picks up automatically because the name matches the .scad file. Select one in the Customizer's preset dropdown, or from the CLI: `openscad -p feather_case.json -P "power lights" -o out.stl feather_case.scad`.
 - `minimal footprint`: the original defaults (56 × 35 × 14 interior, M2 screw standoffs, 3 high). Every parameter is pinned, so later default changes don't affect it.
